@@ -1,51 +1,44 @@
 class Board{
     constructor(size = 8){
         this.size = size;
-        this.buildBoard(this.size);
+        this.createBoard(this.size);
     }
-    isValidHelper(x,y){
-        return x <= (this.size-1) && x >= 0 && y <= (this.size-1) && y >= 0;
-    }
-    buildBoard(size){
-    this.visited = [];
-    this.prev = [];
-        for(let i = 0; i < size; i++){
-            this.visited[i] = [];
+
+    createBoard(){
+        this.prev = [];
+        this.visited = [];
+        for(let i = 0; i < this.size; i++){
             this.prev[i] = [];
-            for(let j = 0; j < size; j++){
-                this.visited[i][j] = false;
+            this.visited[i] = [];
+            for(let j = 0; j < this.size; j++){
                 this.prev[i][j] = null;
+                this.visited[i][j] = false;
             }
         }
     }
-    printBoard(){
-        for(let i = 0; i < this.size; i++){
-            console.log(this.visited[i]);
+
+    isValid(x,y){
+        if((x >= 0 && x < this.size) && (y >= 0 && y < this.size)){
+            return true;
         }
+        return false;
     }
 }
 
 class Knight{
     constructor(board){
+        this.board = board;
         this.directions = [
         [2, 1], [1, 2], [-1, 2], [-2, 1],
         [-2, -1], [-1, -2], [1, -2], [2, -1]];
-        this.board = board;
     }
 
-    startPos(){
-        return this.start;
-    }
-    endPos(){
-        return this.end;
-    }
-
-    findPossible(start){
+    getPossible(start){
         const possibleMoves = [];
         for(let [dx,dy] of this.directions){
-            const newX = start[0] + dx;
-            const newY = start[1] + dy;
-            if(this.board.isValidHelper(newX,newY)){
+            const newX = dx + start[0];
+            const newY = dy + start[1];
+            if(this.board.isValid(newX,newY)){
                 possibleMoves.push([newX,newY]);
                 this.board.visited[start[0]][start[1]] = true;
             }
@@ -55,17 +48,16 @@ class Knight{
 
     knightMoves(start,end){
         const queue = [];
-        queue.push(start); //0
-        
-        while (queue.length){
-            const current = queue.shift(); //0,0
-            if (current[0] === end[0] && current[1] === end[1]) break; //0,1
-
-            for(let next of this.findPossible(current)){
+        queue.push(start);
+        while(queue.length){
+            const current = queue.shift(); //3,3
+            if((current[0] === end[0]) && (current[1] === end[1])) break; 
+            
+            for(let next of this.getPossible(current)){
                 const [x,y] = next;
-                if(!this.board.visited[x][y]){
-                    this.board.visited[x][y] = true;
+                if(this.board.visited[x][y] === false){
                     this.board.prev[x][y] = current;
+                    this.board.visited[x][y] = true;
                     queue.push([x,y]);
                 }
             }
@@ -76,19 +68,16 @@ class Knight{
             path.unshift(current);
             current = this.board.prev[current[0]][current[1]];
         }
+        console.log("You made it in " + (path.length-1) + " moves! Heres your path:");
+        for(let x of path){
+            console.log(x);
+        }
     }
 }
 
-
-
-
-
 const board = new Board();
 const knight = new Knight(board);
-console.log(knight.knightMoves([0,0],[0,1]));
 
+knight.knightMoves([0,0],[7,7]);
 
-
-
-
-
+//0,0
